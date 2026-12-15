@@ -1,0 +1,55 @@
+{
+  "formato": "guardian-termo-artex/1",
+  "termo_id": "GA-2026-0001",
+  "cliente": {
+    "nome": "Loja Exemplo Ltda (FICTÍCIO)",
+    "documento": "00.000.000/0001-00",
+    "responsavel": "Fulana de Tal",
+    "email": "seguranca@loja-exemplo.invalid"
+  },
+  "assinado_por": "Fulana de Tal",
+  "assinado_em": "2026-12-14T10:00:00-03:00",
+  "documento_assinado_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "janela": {
+    "inicio": "2026-12-15T08:00:00-03:00",
+    "fim": "2026-12-19T20:00:00-03:00"
+  },
+  "escopo": {
+    "dominios": [
+      "app.loja-exemplo.invalid",
+      "api.loja-exemplo.invalid"
+    ],
+    "ips": [
+      "203.0.113.10"
+    ],
+    "cidrs": [],
+    "aceita_subdominios": true
+  },
+  "fora_do_escopo": [
+    "E-mail corporativo e domínios de terceiros (gateways de pagamento, CDNs)",
+    "Qualquer teste de negação de serviço",
+    "Ambientes de produção destrutivos: nada de alterar ou apagar dados reais"
+  ],
+  "provas": [
+    {
+      "alvo": "loja-exemplo.invalid",
+      "metodo": "dns-txt",
+      "verificada": true,
+      "verificada_em": "2026-12-14T11:00:00-03:00",
+      "detalhe": "TXT _guardian.loja-exemplo.invalid = guardian-verificacao=GA-2026-0001"
+    },
+    {
+      "alvo": "203.0.113.10",
+      "metodo": "documento-provedor",
+      "verificada": true,
+      "verificada_em": "2026-12-14T11:30:00-03:00",
+      "detalhe": "Fatura do provedor em nome do cliente"
+    }
+  ],
+  "restricoes": {
+    "sem_negacao_de_servico": true,
+    "sem_alteracao_de_dados": true,
+    "somente_contas_de_teste": true
+  },
+  "observacoes": "Exemplo fictício para testes da ponte. Não representa cliente real."
+}

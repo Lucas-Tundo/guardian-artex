@@ -1,0 +1,144 @@
+{
+  "formato": "guardian-artex-pacote/1",
+  "gerado_em": "2026-12-20T00:00:00Z",
+  "fonte": {
+    "ferramenta": "ARTEX (fork guardian-artex, AGPL-3.0)",
+    "repositorio": "https://github.com/Lucas-Tundo/guardian-artex",
+    "task_id": "42",
+    "task_status": "done",
+    "termo_id": "GA-2026-0001",
+    "termo_sha256": "246d432e1c2b770b013df5e788a5b461b6f98ce58ea504e34f6b52c74b68b66b"
+  },
+  "identificacao": {
+    "projeto": "Loja Exemplo Ltda (FICTÍCIO)",
+    "data": "19/12/2026",
+    "escopo_autorizado": [
+      "api.loja-exemplo.invalid",
+      "app.loja-exemplo.invalid",
+      "203.0.113.10"
+    ],
+    "itens_nao_avaliados": [
+      "E-mail corporativo e domínios de terceiros (gateways de pagamento, CDNs)",
+      "Qualquer teste de negação de serviço",
+      "Ambientes de produção destrutivos: nada de alterar ou apagar dados reais",
+      "Qualquer sistema fora da lista de escopo autorizado do termo GA-2026-0001"
+    ],
+    "metodo": "Teste de segurança autorizado e não destrutivo, executado pelo motor ARTEX em sandbox, limitado ao escopo do termo assinado"
+  },
+  "resumo": [
+    "Foram encontrados 2 problemas confirmados: 1 alta, 1 média.",
+    "O risco mais importante é: Pedidos de outros clientes acessíveis por ID.",
+    "Corrija primeiro os itens críticos e altos; a avaliação cobre só o escopo do termo GA-2026-0001. Há 1 hipótese(s) sem confirmação que não entram na nota."
+  ],
+  "nota": {
+    "valor": 69,
+    "faixa": "precisa de correção",
+    "desconto_bruto": 28,
+    "teto": 69,
+    "observacao": "A nota resume os achados confirmados deste escopo e não é certificação de segurança."
+  },
+  "contagem": {
+    "alta": 1,
+    "baixa": 0,
+    "critica": 0,
+    "informativa": 1,
+    "media": 1
+  },
+  "achados": [
+    {
+      "artex_id": "101",
+      "artex_finding_id": "55",
+      "titulo": "Pedidos de outros clientes acessíveis por ID",
+      "gravidade": "alta",
+      "gravidade_rotulo": "Alta",
+      "gravidade_original": "alta",
+      "classe": "idor",
+      "status_artex": "confirmed",
+      "onde": [
+        "GET https://api.loja-exemplo.invalid/api/pedidos/1002"
+      ],
+      "evidencia_minima": "GET /api/pedidos/1002 com a sessão da conta de teste A devolveu o pedido da conta de teste B.\nAuthorization: [OCULTO]",
+      "impacto": "Um usuário logado consegue ler pedidos de outro cliente trocando o número na URL.",
+      "como_corrigir": [
+        "Check on the server that the order belongs to the logged-in user before returning it.",
+        "Use the session user id, never an id sent by the browser, to filter queries.",
+        "Add an automated test with two test accounts.",
+        "Depois de corrigir, peça a reverificação (reteste) no guardIAn para confirmar que o problema não aparece mais."
+      ],
+      "prompt_para_ia": "Corrija este achado de segurança no meu projeto: Pedidos de outros clientes acessíveis por ID (gravidade alta), em GET https://api.loja-exemplo.invalid/api/pedidos/1002. Resumo do problema: Um usuário logado consegue ler pedidos de outro cliente trocando o número na URL. Não copie nem imprima segredos ou dados reais. Encontre a causa raiz, aplique a correção com o menor privilégio possível e mantenha o comportamento do sistema. Não altere produção nem faça deploy. Mostre os arquivos alterados e como testar localmente com dados fictícios. Antes de qualquer migração ou ação irreversível, pare e me peça autorização.",
+      "confianca": {
+        "nivel_prova": 3,
+        "verificacao": "verified",
+        "justificativa": "Reproduzido com duas contas de teste fornecidas pelo cliente."
+      },
+      "conta_na_nota": true,
+      "causa_raiz": "idor@api.loja-exemplo.invalid",
+      "evidencias_trafego": 2
+    },
+    {
+      "artex_id": "102",
+      "artex_finding_id": "56",
+      "titulo": "Content-Security-Policy ausente",
+      "gravidade": "media",
+      "gravidade_rotulo": "Média",
+      "gravidade_original": "media",
+      "classe": "missing-security-headers",
+      "status_artex": "confirmed",
+      "onde": [
+        "GET https://app.loja-exemplo.invalid/"
+      ],
+      "evidencia_minima": "Resposta de GET / sem o cabeçalho Content-Security-Policy.",
+      "impacto": "A página principal não envia CSP; uma futura injeção de script teria menos barreiras.",
+      "como_corrigir": [
+        "Reproduza o problema em ambiente de desenvolvimento com dados fictícios, a partir da evidência técnica.",
+        "Corrija a causa raiz no servidor (não apenas esconda o sintoma no navegador).",
+        "Adicione um teste automatizado que falharia antes da correção.",
+        "Depois de corrigir, peça a reverificação (reteste) no guardIAn para confirmar que o problema não aparece mais."
+      ],
+      "prompt_para_ia": "Corrija este achado de segurança no meu projeto: Content-Security-Policy ausente (gravidade média), em GET https://app.loja-exemplo.invalid/. Resumo do problema: A página principal não envia CSP; uma futura injeção de script teria menos barreiras. Não copie nem imprima segredos ou dados reais. Encontre a causa raiz, aplique a correção com o menor privilégio possível e mantenha o comportamento do sistema. Não altere produção nem faça deploy. Mostre os arquivos alterados e como testar localmente com dados fictícios. Antes de qualquer migração ou ação irreversível, pare e me peça autorização.",
+      "confianca": {
+        "nivel_prova": 1,
+        "verificacao": "verified"
+      },
+      "conta_na_nota": true,
+      "causa_raiz": "missing-security-headers@app.loja-exemplo.invalid",
+      "evidencias_trafego": 0
+    }
+  ],
+  "hipoteses": [
+    {
+      "artex_id": "103",
+      "titulo": "Possível injeção SQL na busca",
+      "gravidade": "informativa",
+      "gravidade_rotulo": "Informativa",
+      "gravidade_original": "critica",
+      "classe": "sqli",
+      "status_artex": "pending",
+      "onde": [
+        "GET https://app.loja-exemplo.invalid/busca?q="
+      ],
+      "evidencia_minima": "Evidência registrada no ARTEX (tráfego capturado), não reproduzida aqui.",
+      "impacto": "Erro de banco aparece com aspas no parâmetro q; ainda sem prova de exploração.",
+      "como_corrigir": [
+        "Troque a montagem de SQL por concatenação por consultas parametrizadas (prepared statements) ou pelo ORM.",
+        "Valide e restrinja os tipos de entrada no servidor.",
+        "Use um usuário de banco com o menor privilégio necessário.",
+        "Depois de corrigir, peça a reverificação (reteste) no guardIAn para confirmar que o problema não aparece mais."
+      ],
+      "prompt_para_ia": "Corrija este achado de segurança no meu projeto: Possível injeção SQL na busca (gravidade crítica), em GET https://app.loja-exemplo.invalid/busca?q=. Resumo do problema: Erro de banco aparece com aspas no parâmetro q; ainda sem prova de exploração. Não copie nem imprima segredos ou dados reais. Encontre a causa raiz, aplique a correção com o menor privilégio possível e mantenha o comportamento do sistema. Não altere produção nem faça deploy. Mostre os arquivos alterados e como testar localmente com dados fictícios. Antes de qualquer migração ou ação irreversível, pare e me peça autorização.",
+      "confianca": {
+        "nivel_prova": 0,
+        "verificacao": "not_assessed"
+      },
+      "conta_na_nota": false,
+      "motivo_nao_conta": "ainda não confirmado pelo ARTEX (status pending)",
+      "causa_raiz": "sqli@app.loja-exemplo.invalid",
+      "evidencias_trafego": 0
+    }
+  ],
+  "encerrados": {
+    "false_positive": 1
+  },
+  "avisos": [],
+  "relatorio_tecnico_md": "# Relatório técnico ARTEX (resumo)\n..."
+}
