@@ -1,0 +1,31 @@
+# Overlay for the ARTEX compose project. From the repository root, with the
+# same project name already running the engine (see portal/DEPLOY.md):
+#
+#   docker compose -p artex -f docker-compose.yml -f portal/deploy/docker-compose.yml up -d --build guardian-portal
+#
+# The portal joins only the default network, where it can reach http://artex:8787.
+# Port 8787 is not published here. The portal itself is published on loopback.
+
+services:
+  guardian-portal:
+    build:
+      context: ../..
+      dockerfile: portal/Dockerfile
+    image: guardian-portal:local
+    env_file:
+      - ../../.env.portal
+    environment:
+      GUARDIAN_BIND: 0.0.0.0:8790
+      GUARDIAN_DB: /var/lib/guardian/portal.db
+      ARTEX_URL: http://artex:8787
+      GUARDIAN_TRUST_PROXY: "1"
+    ports:
+      - "127.0.0.1:8790:8790"
+    volumes:
+      - guardian-data:/var/lib/guardian
+    restart: unless-stopped
+    networks:
+      - default
+
+volumes:
+  guardian-data:
