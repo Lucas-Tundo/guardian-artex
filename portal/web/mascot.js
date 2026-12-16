@@ -61,9 +61,9 @@
           s.hit = true;
           s.v = Math.abs(s.v) * 0.85;
           this.recoil();
-          this.spark(s);
+          this.spark();
         }
-        if (s.x > 120 || s.life < 0) {
+        if (s.x > 104 || s.x < -12 || s.life < 0) {
           s.el.remove();
           this.shots.splice(i, 1);
           continue;
@@ -113,8 +113,7 @@
     root.classList.add("is-recoil");
   };
 
-  GuardianMascot.prototype.spark = function (shot) {
-    var box = this.root.getBoundingClientRect();
+  GuardianMascot.prototype.spark = function () {
     for (var n = 0; n < 4; n++) {
       var el = document.createElement("i");
       el.className = "g-spark";
@@ -123,12 +122,13 @@
       el.style.top = "52%";
       this.layer.appendChild(el);
       var ang = -Math.PI / 2 + (n - 1.5) * 0.7;
+      var speed = 0.06 + Math.random() * 0.05;
       this.sparks.push({
         el: el,
         x: 0,
-        y: shot.y,
-        vx: Math.cos(ang) * 0.12 * (box.width / 4),
-        vy: Math.sin(ang) * 0.12 * 40,
+        y: 0,
+        vx: Math.cos(ang) * speed,
+        vy: Math.sin(ang) * speed,
         life: 280
       });
     }

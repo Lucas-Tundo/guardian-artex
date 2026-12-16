@@ -102,7 +102,7 @@
   pointer-events: none;
 }
 
-.g-shots { position: absolute; inset: 0; overflow: visible; z-index: 5; pointer-events: none; }
+.g-shots { position: absolute; inset: 0; overflow: hidden; z-index: 5; pointer-events: none; }
 .g-shot {
   position: absolute;
   top: 42%;

@@ -37,7 +37,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; padding: 0; }
+html, body { margin: 0; padding: 0; overflow-x: clip; max-width: 100%; }
 body {
   font-family: Outfit, "Segoe UI", sans-serif;
   color: var(--ink);
