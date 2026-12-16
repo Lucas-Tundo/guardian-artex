@@ -7,10 +7,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -177,6 +180,43 @@ func TestFluxoCompleto(t *testing.T) {
 		t.Fatal("demo")
 	}
 	_ = context.Background()
+}
+
+func TestFalhaDeEmailNaoMudaRespostaNemVazaCodigo(t *testing.T) {
+	st, srv, mock := newPortal(t, false)
+	defer mock.Close()
+	srv.Cfg.SMTPPassword = "segredo-smtp"
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+	srv.Mail = func(_, _, body string) error {
+		return fmt.Errorf("501 Bad sender address syntax %s %s", body, srv.Cfg.SMTPPassword)
+	}
+	if _, err := st.EnableUser("ana@loja.test", "Ana Silva", "", "admin", ""); err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+	c := client(t)
+	csrf := getCSRF(t, c, ts.URL)
+	res := postAuth(t, c, ts.URL+"/api/auth/codigo", csrf, map[string]string{"email": "ana@loja.test"}, http.StatusOK)
+	if res["mensagem"] != "Se este e-mail tiver acesso, enviamos um código." {
+		t.Fatalf("resposta %v", res)
+	}
+	code, err := st.LatestDevMail("ana@loja.test")
+	if err != nil || len(code) != 6 {
+		t.Fatal(err)
+	}
+	logged := buf.String()
+	if !strings.Contains(logged, "falha ao enviar e-mail de entrada") {
+		t.Fatalf("sem log: %s", logged)
+	}
+	if strings.Contains(logged, code) || strings.Contains(logged, "segredo-smtp") {
+		t.Fatalf("vazou segredo: %s", logged)
+	}
+	if !strings.Contains(logged, "[oculto]") {
+		t.Fatalf("não ocultou: %s", logged)
+	}
 }
 
 func TestEgressForaDoTermoNaoGastaCota(t *testing.T) {

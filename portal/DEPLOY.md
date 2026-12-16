@@ -27,6 +27,8 @@ Preencha `.env.portal`. Em produção o processo recusa subir se `GUARDIAN_MOCK`
 
 `GUARDIAN_PUBLIC_URL` é o endereço https do subdomínio, sem barra no fim. Ele entra no texto do e-mail só como referência; o código em si vai no corpo.
 
+`SMTP_FROM` pode ser `guardIAn <acesso@seudominio>`. O nome aparece no cabeçalho; o endereço puro é o que vai no envelope, senão o servidor (Resend, por exemplo) recusa com `501 Bad sender address syntax`. Porta `465` abre TLS direto; `587` negocia STARTTLS. Se o envio falhar, a pessoa vê a mesma resposta de sempre e o erro fica no log, sem o código.
+
 ## 2. Subir junto do motor
 
 O nome do projeto precisa ser o mesmo que já roda o motor, para os dois dividirem a rede e o portal achar `http://artex:8787`. Confira com `docker compose ls`. Se o diretório for `/opt/artex`, o nome padrão é `artex`.

@@ -9,6 +9,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"io"
+	"log"
 	"math/big"
 	"net"
 	"net/http"
@@ -238,12 +239,32 @@ func (s *Server) authCodigo(w http.ResponseWriter, r *http.Request) {
 		_ = s.Store.SaveDevMail(email, code)
 	}
 	if s.Mail != nil {
-		_ = s.Mail(email, "Seu código para entrar no guardIAn", body)
+		if err := s.Mail(email, "Seu código para entrar no guardIAn", body); err != nil {
+			s.logMailErr(err, code)
+		}
 		return
 	}
 	if s.Cfg.SMTPHost != "" {
-		_ = mail.Send(s.Cfg, mail.Message{To: email, Subject: "Seu código para entrar no guardIAn", Body: body})
+		if err := mail.Send(s.Cfg, mail.Message{To: email, Subject: "Seu código para entrar no guardIAn", Body: body}); err != nil {
+			s.logMailErr(err, code)
+		}
 	}
+}
+
+// logMailErr records a delivery failure. The login code and the SMTP
+// password are stripped so the log can be shared. The buyer already got
+// the same answer whether or not the message left.
+func (s *Server) logMailErr(err error, code string) {
+	msg := err.Error()
+	for _, secret := range []string{code, s.Cfg.SMTPPassword, s.Cfg.Secret} {
+		if secret != "" {
+			msg = strings.ReplaceAll(msg, secret, "[oculto]")
+		}
+	}
+	if len(msg) > 240 {
+		msg = msg[:240]
+	}
+	log.Printf("guardIAn: falha ao enviar e-mail de entrada: %s", msg)
 }
 
 func (s *Server) authEntrar(w http.ResponseWriter, r *http.Request) {
